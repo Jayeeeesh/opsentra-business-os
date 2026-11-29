@@ -1,6 +1,7 @@
 name: Opsentra Cloud Delivery
 
 on:
+    # Temporary trigger for validating the delivery workflow.
     push:
         branches:
             - feat/ibm-cloud-cd
@@ -30,3 +31,33 @@ jobs:
 
             - name: Verify workflow
               run: echo "Opsentra delivery workflow initialized"
+
+    publish:
+        name: Publish Docker image
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        needs: prepare
+        runs-on: ubuntu-24.04
+        environment: registry-publish
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v4
+
+            - name: Log in to IBM Container Registry
+              uses: docker/login-action@v4
+              with:
+                  registry: in.icr.io
+                  username: iamapikey
+                  password: ${{ secrets.IBM_CLOUD_REGISTRY_API_KEY }}
+
+            - name: Build and publish Docker image
+              uses: docker/build-push-action@v7
+              with:
+                  context: .
+                  file: ./Dockerfile
+                  platforms: linux/amd64
+                  push: true
+                  tags: in.icr.io/opsentra-business-os-dev/fullstack:${{ github.sha }}
