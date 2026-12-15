@@ -97,6 +97,30 @@ The CI pipeline verifies:
 
 Changes are merged into `main` only after the required CI checks pass.
 
+### Repository Governance & Branch Protection
+
+The `main` branch is protected using GitHub repository rulesets.
+
+- Pull requests are required before merging.
+- Frontend and backend CI checks are required.
+- Branches must be up to date before merging.
+- Force pushes and branch deletions are restricted.
+- Review conversations must be resolved before merging.
+
+### Branch Protection Validation
+
+The branch protection configuration was validated through three scenarios:
+
+| Scenario         | Expected behavior                                           | Result |
+| ---------------- | ----------------------------------------------------------- | ------ |
+| Positive testing | Successful CI checks allow merging                          | Passed |
+| Negative testing | Failed backend CI blocks merging                            | Passed |
+| Recovery testing | Removing the intentional failure restores merge eligibility | Passed |
+
+Validation was performed on an isolated test branch. The test pull request was closed without merging, preserving the main branch.
+
+**Engineering evidence:** [Branch Protection Validation — PR #68](https://github.com/Jayeeeesh/opsentra-business-os/pull/68)
+
 ## Security & Production Readiness
 
 Opsentra includes several safeguards for authentication, data isolation, and production configuration.
