@@ -1,13 +1,38 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Character encoding for multilingual text and symbols -->
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Configure the viewport for responsive layouts -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+
+    <!-- Application metadata -->
+    <meta
+      name="description"
+      content="Manage projects, track progress, and collaborate with your team using Opsentra Business OS."
+    />
+
+    <!-- Versioned favicon to invalidate stale cached copies -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+
+    <title>Opsentra Business OS</title>
   </head>
+
   <body>
+    <!-- Fallback for browsers with JavaScript disabled -->
+    <noscript>
+      <h1>JavaScript is required</h1>
+      <p>
+        Opsentra Business OS requires JavaScript to run. Please enable
+        JavaScript in your browser and reload this page.
+      </p>
+    </noscript>
+
+    <!-- React application mount point -->
     <div id="root"></div>
+
+    <!-- Application entry point -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
