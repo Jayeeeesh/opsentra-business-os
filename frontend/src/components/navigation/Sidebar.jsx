@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
 import { LayoutDashboard, FolderKanban, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 const getNavLinkClass = ({ isActive }) => {
   const baseClasses =
@@ -24,16 +25,65 @@ const navigationItems = [
 ];
 
 function Sidebar({ isOpen, onClose }) {
+  const closeButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      closeButtonRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  const handleKeyDown = (event) => {
+    if (!isOpen) {
+      return;
+    }
+
+    // Close mobile navigation when Escape is pressed.
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+
+    if (event.key !== "Tab") {
+      return;
+    }
+
+    const focusableElements =
+      event.currentTarget.querySelectorAll("button, a[href]");
+
+    const firstElement = focusableElements[0];
+
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    // Wrap forward keyboard navigation to the first element.
+    if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
+
+    // Wrap backward keyboard navigation to the last element.
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    }
+  };
   return (
-    <aside
-      className={`fixed inset-y-0 left-0 z-50 min-h-screen w-64 shrink-0 border-r border-slate-200 bg-white p-4 transition-transform duration-200 lg:static lg:translate-x-0 ${
-        isOpen ? "translate-x-0" : "-translate-x-full"
+    <div
+      role={isOpen ? "dialog" : undefined}
+      aria-modal={isOpen ? true : undefined}
+      aria-label={isOpen ? "Navigation menu" : undefined}
+      id="app-sidebar"
+      onKeyDown={handleKeyDown}
+      className={`fixed inset-y-0 left-0 z-50 min-h-screen w-64 shrink-0 border-r border-slate-200 bg-white p-4 transition-transform duration-200 lg:static lg:visible lg:translate-x-0 ${
+        isOpen ? "visible translate-x-0" : "invisible -translate-x-full"
       }`}
     >
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-900">Opsentra</h2>
 
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={onClose}
           className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
@@ -56,7 +106,7 @@ function Sidebar({ isOpen, onClose }) {
           </NavLink>
         ))}
       </nav>
-    </aside>
+    </div>
   );
 }
 
