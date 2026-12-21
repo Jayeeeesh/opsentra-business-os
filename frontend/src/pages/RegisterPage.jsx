@@ -57,12 +57,13 @@ function RegisterPage() {
 
             <input
               id="name"
+              name="name"
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
               required
               autoComplete="name"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-slate-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               placeholder="Your name"
             />
           </div>
@@ -77,12 +78,13 @@ function RegisterPage() {
 
             <input
               id="email"
+              name="email"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               required
               autoComplete="email"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-slate-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               placeholder="you@example.com"
             />
           </div>
@@ -97,12 +99,13 @@ function RegisterPage() {
 
             <input
               id="password"
+              name="password"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
               autoComplete="new-password"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-slate-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               placeholder="Create a password"
             />
           </div>
@@ -116,17 +119,21 @@ function RegisterPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 font-medium text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "Creating account..." : "Create account"}
           </button>
         </form>
 
+        <p role="status" className="sr-only">
+          {isSubmitting ? "Creating account. Please wait." : ""}
+        </p>
+
         <p className="mt-6 text-center text-sm text-slate-500">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-medium text-slate-900 hover:underline"
+            className="rounded-sm font-medium text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
             Sign in
           </Link>

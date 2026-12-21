@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";
@@ -20,15 +20,24 @@ beforeEach(() => {
   mockLogin.mockResolvedValue({});
 });
 
-test("renders the login form", () => {
+test("renders login fields with accessible labels and form attributes", () => {
   render(
     <MemoryRouter>
       <LoginPage />
     </MemoryRouter>,
   );
 
-  expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-  expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+  const emailInput = screen.getByLabelText(/email/i);
+  const passwordInput = screen.getByLabelText(/password/i);
+
+  expect(emailInput).toHaveAttribute("name", "email");
+  expect(emailInput).toHaveAttribute("autocomplete", "username");
+  expect(emailInput).toBeRequired();
+
+  expect(passwordInput).toHaveAttribute("name", "password");
+  expect(passwordInput).toHaveAttribute("autocomplete", "current-password");
+  expect(passwordInput).toBeRequired();
+
   expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
 });
 
@@ -93,4 +102,49 @@ test("navigates to dashboard after successful login", async () => {
   await user.click(screen.getByRole("button", { name: /sign in/i }));
 
   expect(await screen.findByText("Dashboard Test Page")).toBeInTheDocument();
+});
+
+test("exposes a loading status and restores the form after login fails", async () => {
+  let rejectLogin;
+
+  mockLogin.mockImplementationOnce(
+    () =>
+      new Promise((_, reject) => {
+        rejectLogin = reject;
+      }),
+  );
+
+  const user = userEvent.setup();
+
+  render(
+    <MemoryRouter>
+      <LoginPage />
+    </MemoryRouter>,
+  );
+
+  const status = screen.getByRole("status");
+  const signInButton = screen.getByRole("button", {
+    name: "Sign in",
+  });
+
+  expect(status).toBeEmptyDOMElement();
+
+  await user.type(screen.getByLabelText(/email/i), "test@example.com");
+  await user.type(screen.getByLabelText(/password/i), "wrongpassword");
+  await user.click(signInButton);
+
+  expect(signInButton).toBeDisabled();
+  expect(signInButton).toHaveTextContent("Signing in...");
+  expect(status).toHaveTextContent("Signing in. Please wait.");
+
+  await act(async () => {
+    rejectLogin(new Error("Invalid email or password"));
+  });
+
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Invalid email or password",
+  );
+  expect(signInButton).toBeEnabled();
+  expect(signInButton).toHaveTextContent("Sign in");
+  expect(status).toBeEmptyDOMElement();
 });
